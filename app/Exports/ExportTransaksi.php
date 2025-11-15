@@ -28,12 +28,13 @@ class ExportTransaksi implements FromCollection, WithHeadings, WithMapping, With
     public function headings(): array
     {
         return [
-            'ID',
+            // 'ID',
             'Kode Barang',
             'Nama Barang',
             'Lokasi',
             'Tipe',
-            'Qty',
+            'Jumlah Stok',
+            'Stok Sisa',
             'Tanggal Masuk',
             'Tanggal Keluar',
         ];
@@ -42,19 +43,20 @@ class ExportTransaksi implements FromCollection, WithHeadings, WithMapping, With
     public function map($row): array
     {
         // Total qty
-        $this->totalQty += $row->qty;
+        // $this->totalQty += $row->qty;
 
         // Format untuk tabel tanggal masuk keluar
         $tanggalMasuk  = $row->tipe === 'IN'  ? \Carbon\Carbon::parse($row->tanggal)->format('d-m-Y') : '-';
         $tanggalKeluar = $row->tipe === 'OUT' ? \Carbon\Carbon::parse($row->tanggal)->format('d-m-Y') : '-';
-
+        $qty = $row->tipe === 'OUT' ? -1 * $row->qty : $row->qty;
         return [
-            $row->id,
+            // $row->id,
             $row->barang->kode ?? '-',
             $row->barang->nama ?? '-',
             $row->lokasi->nama ?? '-',
             strtoupper($row->tipe),
             $row->qty,
+            $row->stok_sisa_setelah,
             $tanggalMasuk,
             $tanggalKeluar,
         ];
@@ -66,8 +68,8 @@ class ExportTransaksi implements FromCollection, WithHeadings, WithMapping, With
         $lastRow = count($this->data) + 2;
 
         // Tambahkan total
-        $sheet->setCellValue("E{$lastRow}", "TOTAL QTY:");
-        $sheet->setCellValue("F{$lastRow}", $this->totalQty);
+        // $sheet->setCellValue("E{$lastRow}", "TOTAL QTY:");
+        // $sheet->setCellValue("F{$lastRow}", $this->totalQty);
 
         // Bold header
         $sheet->getStyle('A1:H1')->getFont()->setBold(true);
